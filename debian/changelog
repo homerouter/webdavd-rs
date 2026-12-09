@@ -1,3 +1,13 @@
+webdavd-rs (0.4.6-1) unstable; urgency=medium
+
+  * Release 0.4.6.
+  * Sync upstream core from ArcticLampyrid/webdavd-rs: pure-Rust quota and
+    self-exec PAM broker/worker, moka cache, Unix domain socket listener,
+    graceful shutdown, trusted_proxies, and 405 Method Not Allowed routing.
+  * Fix Alpine musl init_fini_lock deadlock in PAM idle-exit unit test.
+
+ -- debiansid <9624961+debiansid@users.noreply.github.com>  Thu, 10 Dec 2026 06:39:00 +0900
+
 webdavd-rs (0.4.5-1) unstable; urgency=medium
 
   * Release 0.4.5.
