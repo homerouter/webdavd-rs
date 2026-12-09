@@ -110,10 +110,12 @@ fn fake_authenticate(req: &AuthRequest) -> Result<String, PamError> {
         "crash" => std::process::exit(3),
         "hang" => std::thread::sleep(Duration::from_secs(3600)),
         "quit" => {
-            // Exit after the response is sent.
+            // Exit after the response is sent. Use `_exit` because fake workers
+            // run from `.init_array`, where calling libc `exit()` from another
+            // thread deadlocks on musl's `init_fini_lock`.
             std::thread::spawn(|| {
                 std::thread::sleep(Duration::from_millis(50));
-                std::process::exit(4);
+                unsafe { libc::_exit(4) };
             });
         },
         user if user.starts_with("slow") => std::thread::sleep(Duration::from_millis(300)),
