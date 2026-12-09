@@ -52,7 +52,7 @@ use dav_server::{fakels::FakeLs, fs::GuardedFileSystem, ls::DavLockSystem};
 use headers::{authorization::Basic, Authorization, HeaderMapExt};
 use http::status::StatusCode;
 use http_body_util::{combinators::BoxBody, BodyExt, Empty};
-use hyper::{body::Incoming, service::service_fn};
+use hyper::{body::{Body as _, Incoming}, service::service_fn};
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto;
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -197,7 +197,7 @@ impl Server {
             // if we might continue, store a clone of the request for the next round.
             let location = &self.config.location[*route.data];
             if let Some(OnNotfound::Continue) = location.on_notfound {
-                reqdata.get_or_insert(clone_httpreq(&req));
+                reqdata = clone_empty_httpreq(&req);
             }
 
             // handle request.
@@ -776,8 +776,11 @@ where S: AsyncRead + AsyncWrite + Send + Unpin + 'static {
     }
 }
 
-// Clones a http request with an empty body.
-fn clone_httpreq(req: &HttpRequest) -> HttpRequest {
+// Clone a request only when its streaming body is known to be empty.
+fn clone_empty_httpreq(req: &HttpRequest) -> Option<HttpRequest> {
+    if req.body().size_hint().exact() != Some(0) {
+        return None;
+    }
     let mut builder = http::Request::builder()
         .method(req.method().clone())
         .uri(req.uri().clone())
@@ -786,7 +789,7 @@ fn clone_httpreq(req: &HttpRequest) -> HttpRequest {
         builder = builder.header(name, value);
     }
     let body = Empty::<Bytes>::new().map_err(|never| match never {}).boxed();
-    builder.body(body).unwrap()
+    builder.body(body).ok()
 }
 
 fn expand_directory(dir: &str, pwd: Option<&Arc<unixuser::User>>) -> Result<String, StatusCode> {
