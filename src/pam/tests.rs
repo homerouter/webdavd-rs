@@ -132,8 +132,8 @@ fn fake_process<const N: usize>(role: &str, envs: [(&str, &str); N]) -> ProcessC
     let envs = [(ROLE_ENV, role)].into_iter().chain(envs);
     ProcessCommand {
         program: super::current_exe().unwrap(),
-        args:    Vec::new(),
-        envs:    envs
+        args: Vec::new(),
+        envs: envs
             .map(|(k, v)| (OsString::from(k), OsString::from(v)))
             .collect(),
     }
@@ -225,9 +225,9 @@ fn broker_options_with_services(
         (FAULT_ENV, fault.unwrap_or_default()),
     ];
     BrokerOptions {
-        command:         fake_process("broker", envs),
+        command: fake_process("broker", envs),
         startup_timeout: Duration::from_secs(10),
-        deadline:        Duration::from_secs(10),
+        deadline: Duration::from_secs(10),
     }
 }
 

@@ -1,7 +1,7 @@
 # WEBDAVD
 
 > [!TIP]  
-> [ArcticLampyrid/webdavd-rs](https://github.com/ArcticLampyrid/webdavd-rs) is a fork of [miquels/webdav-server-rs](https://github.com/miquels/webdav-server-rs) that brings a modernized codebase, bug fixes, and new features.
+> [homerouter/webdavd-rs](https://github.com/homerouter/webdavd-rs) is a fork of [miquels/webdav-server-rs](https://github.com/miquels/webdav-server-rs) that brings a modernized codebase, bug fixes, and new features.
 
 An implementation of a webdav server with support for user accounts,
 and switching uid/gid to those users accounts. That last feature

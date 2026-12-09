@@ -138,17 +138,17 @@ fn is_rejection(code: ErrorCode) -> bool {
     use ErrorCode::*;
     matches!(
         code,
-        AUTH_ERR |
-            USER_UNKNOWN |
-            CRED_INSUFFICIENT |
-            MAXTRIES |
-            ACCT_EXPIRED |
-            NEW_AUTHTOK_REQD |
-            PERM_DENIED |
-            AUTHTOK_EXPIRED |
-            CRED_EXPIRED |
-            CRED_ERR |
-            CONV_ERR
+        AUTH_ERR
+            | USER_UNKNOWN
+            | CRED_INSUFFICIENT
+            | MAXTRIES
+            | ACCT_EXPIRED
+            | NEW_AUTHTOK_REQD
+            | PERM_DENIED
+            | AUTHTOK_EXPIRED
+            | CRED_EXPIRED
+            | CRED_ERR
+            | CONV_ERR
     )
 }
 
@@ -156,8 +156,8 @@ fn is_rejection(code: ErrorCode) -> bool {
 /// prompts. Any other prompt, and any error message, fails the
 /// authentication.
 struct Credentials {
-    user:  CString,
-    pass:  CString,
+    user: CString,
+    pass: CString,
     /// The first error message from a PAM module.
     error: Option<String>,
 }
@@ -166,8 +166,8 @@ impl Credentials {
     fn new(user: &str, pass: &str) -> Result<Self, String> {
         let cstring = |s: &str| CString::new(s).map_err(|_| "NUL byte in credentials".to_string());
         Ok(Credentials {
-            user:  cstring(user)?,
-            pass:  cstring(pass)?,
+            user: cstring(user)?,
+            pass: cstring(pass)?,
             error: None,
         })
     }
@@ -219,9 +219,9 @@ mod tests {
             id,
             method: Method::Auth(AuthRequest {
                 service: "test".into(),
-                user:    user.into(),
-                pass:    pass.into(),
-                remip:   String::new(),
+                user: user.into(),
+                pass: pass.into(),
+                remip: String::new(),
             }),
         }
     }
@@ -230,7 +230,7 @@ mod tests {
     fn serve_answers_each_request_in_order() {
         let input = [
             RpcMessage::Request {
-                id:     0,
+                id: 0,
                 method: Method::Ping,
             },
             auth(1, "alice", "secret"),
@@ -242,12 +242,10 @@ mod tests {
         .flat_map(|msg| msg.to_frame().unwrap())
         .collect::<Vec<_>>();
         let mut output = Vec::new();
-        let check = |req: &AuthRequest| {
-            match req.pass.as_str() {
-                "secret" => Ok(format!("{}-mapped", req.user)),
-                "down" => Err(PamError::Unavailable("backend down".into())),
-                _ => Err(PamError::Rejected("denied".into())),
-            }
+        let check = |req: &AuthRequest| match req.pass.as_str() {
+            "secret" => Ok(format!("{}-mapped", req.user)),
+            "down" => Err(PamError::Unavailable("backend down".into())),
+            _ => Err(PamError::Rejected("denied".into())),
         };
         serve(input.as_slice(), &mut output, check).unwrap();
 
@@ -273,7 +271,7 @@ mod tests {
     #[test]
     fn serve_fails_on_response() {
         let input = RpcMessage::Response {
-            id:     1,
+            id: 1,
             result: RpcResult::Pong,
         }
         .to_frame()

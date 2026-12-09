@@ -45,11 +45,11 @@ const SHUTDOWN_GRACE: Duration = Duration::from_secs(1);
 /// How to start the workers, and how many.
 #[derive(Debug, Clone)]
 pub(super) struct Options {
-    pub worker:           ProcessCommand,
-    pub workers:          usize,
+    pub worker: ProcessCommand,
+    pub workers: usize,
     pub allowed_services: HashSet<String>,
-    pub ping_timeout:     Duration,
-    pub auth_timeout:     Duration,
+    pub ping_timeout: Duration,
+    pub auth_timeout: Duration,
 }
 
 impl Options {
@@ -84,7 +84,7 @@ pub(super) fn run(opts: Options) -> io::Result<()> {
 
 /// An authentication request from the server, for a worker.
 struct Job {
-    id:  u64,
+    id: u64,
     req: AuthRequest,
 }
 
@@ -95,12 +95,12 @@ type JobQueue = Arc<Mutex<mpsc::UnboundedReceiver<Job>>>;
 /// What the supervisors share.
 #[derive(Clone)]
 struct Context {
-    opts:    Arc<Options>,
-    queue:   JobQueue,
+    opts: Arc<Options>,
+    queue: JobQueue,
     replies: mpsc::UnboundedSender<(u64, RpcResult)>,
     /// Ids of the jobs that wait or run, and that the server did not cancel.
     /// A cancel removes the id; so does the response.
-    live:    Arc<std::sync::Mutex<HashSet<u64>>>,
+    live: Arc<std::sync::Mutex<HashSet<u64>>>,
 }
 
 impl Context {
@@ -333,8 +333,8 @@ async fn kill(child: &mut Child) -> Option<ExitStatus> {
 
 /// A worker process.
 struct Worker {
-    child:  Child,
-    stdin:  ChildStdin,
+    child: Child,
+    stdin: ChildStdin,
     stdout: ChildStdout,
 }
 

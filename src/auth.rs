@@ -16,10 +16,10 @@ use crate::HttpRequest;
 
 #[derive(Clone)]
 pub struct Auth {
-    config:    Arc<Config>,
+    config: Arc<Config>,
     /// `None` when no location uses PAM.
     #[cfg(feature = "pam")]
-    pam_auth:  Option<PamAuth>,
+    pam_auth: Option<PamAuth>,
     /// `(submitted user, user after PAM)`, by [`pam_cache_key`]. `None`
     /// when the cache is disabled.
     #[cfg(feature = "pam")]

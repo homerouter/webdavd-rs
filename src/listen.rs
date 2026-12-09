@@ -119,11 +119,9 @@ impl FromStr for ListenAddr {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.strip_prefix(UNIX_PREFIX) {
             Some(addr) => UnixAddr::from_str(addr).map(ListenAddr::Unix),
-            None => {
-                SocketAddr::from_str(s)
-                    .map(ListenAddr::Tcp)
-                    .map_err(|e| e.to_string())
-            },
+            None => SocketAddr::from_str(s)
+                .map(ListenAddr::Tcp)
+                .map_err(|e| e.to_string()),
         }
         .map_err(|e| format!("{:?}: {}", s, e))
     }
@@ -143,12 +141,10 @@ impl FromStr for UnixAddr {
             (Some(_), Some(_)) => Err("abstract Unix sockets do not support file permissions".to_owned()),
             (Some(name), None) => Ok(UnixAddr::Abstract(name.to_owned())),
             (None, _) if addr.is_empty() => Err("empty socket path".to_owned()),
-            (None, mode) => {
-                Ok(UnixAddr::Path {
-                    path: PathBuf::from(addr),
-                    mode: mode.map(str::parse).transpose()?.unwrap_or_default(),
-                })
-            },
+            (None, mode) => Ok(UnixAddr::Path {
+                path: PathBuf::from(addr),
+                mode: mode.map(str::parse).transpose()?.unwrap_or_default(),
+            }),
         }
     }
 }
@@ -175,7 +171,9 @@ impl fmt::Display for UnixAddr {
 
 impl<'de> Deserialize<'de> for ListenAddr {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where D: Deserializer<'de> {
+    where
+        D: Deserializer<'de>,
+    {
         let s = String::deserialize(deserializer)?;
         s.parse().map_err(serde::de::Error::custom)
     }
@@ -203,7 +201,7 @@ impl ListenAddr {
 /// Displays the URL of a server. See [`ListenAddr::url`].
 pub struct ListenUrl<'a> {
     scheme: Scheme,
-    addr:   &'a ListenAddr,
+    addr: &'a ListenAddr,
 }
 
 impl fmt::Display for ListenUrl<'_> {
@@ -261,7 +259,7 @@ pub struct BindOptions<'a> {
     pub congestion_control: Option<&'a str>,
     /// Owner `(uid, gid)` of Unix socket files. `None` keeps the owner
     /// that the process gives to new files.
-    pub socket_owner:       Option<(u32, u32)>,
+    pub socket_owner: Option<(u32, u32)>,
 }
 
 /// A bound listener.
@@ -272,7 +270,7 @@ pub enum Listener {
 
 /// A listener on a Unix socket. Drop removes the socket file.
 pub struct UnixSocketListener {
-    listener:     UnixListener,
+    listener: UnixListener,
     /// `None` for an abstract socket, which has no file.
     _socket_file: Option<SocketFile>,
 }
@@ -342,7 +340,7 @@ fn bind_unix_path(path: &Path, mode: UnixMode, owner: Option<(u32, u32)>) -> io:
     }
     s.set_nonblocking(true)?;
     Ok(UnixSocketListener {
-        listener:     UnixListener::from_std(s.into())?,
+        listener: UnixListener::from_std(s.into())?,
         _socket_file: Some(socket_file),
     })
 }
@@ -401,7 +399,7 @@ fn bind_unix_abstract(name: &str) -> io::Result<UnixSocketListener> {
     let listener = std::os::unix::net::UnixListener::bind_addr(&addr)?;
     listener.set_nonblocking(true)?;
     Ok(UnixSocketListener {
-        listener:     UnixListener::from_std(listener)?,
+        listener: UnixListener::from_std(listener)?,
         _socket_file: None,
     })
 }
@@ -419,7 +417,7 @@ fn bind_unix_abstract(_name: &str) -> io::Result<UnixSocketListener> {
 struct SocketFile {
     path: PathBuf,
     /// `(dev, ino)` of the socket file.
-    id:   (u64, u64),
+    id: (u64, u64),
 }
 
 impl SocketFile {

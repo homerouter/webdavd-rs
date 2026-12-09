@@ -16,20 +16,20 @@ use crate::router::Router;
 
 #[derive(Deserialize, Debug)]
 pub struct Config {
-    pub server:   Server,
+    pub server: Server,
     #[serde(default)]
     pub accounts: Accounts,
     #[serde(default)]
     #[cfg_attr(not(feature = "pam"), allow(dead_code))]
-    pub pam:      Pam,
+    pub pam: Pam,
     #[serde(default)]
     pub htpasswd: HashMap<String, HtPasswd>,
     #[serde(default)]
-    pub unix:     Unix,
+    pub unix: Unix,
     #[serde(default)]
     pub location: Vec<Location>,
     #[serde(skip)]
-    pub router:   Router<usize>,
+    pub router: Router<usize>,
 }
 
 impl Config {
@@ -59,31 +59,31 @@ impl Config {
 #[derive(Deserialize, Debug, Clone)]
 pub struct Server {
     #[serde(deserialize_with = "deserialize_listen", default)]
-    pub listen:             Vec<ListenAddr>,
+    pub listen: Vec<ListenAddr>,
     #[serde(deserialize_with = "deserialize_listen", default)]
-    pub tls_listen:         Vec<ListenAddr>,
+    pub tls_listen: Vec<ListenAddr>,
     #[serde(default)]
-    pub tls_key:            Option<String>,
+    pub tls_key: Option<String>,
     #[serde(default)]
-    pub tls_cert:           Option<String>,
+    pub tls_cert: Option<String>,
     //#[serde(deserialize_with = "deserialize_user", default)]
-    pub uid:                Option<u32>,
+    pub uid: Option<u32>,
     //#[serde(deserialize_with = "deserialize_group", default)]
-    pub gid:                Option<u32>,
+    pub gid: Option<u32>,
     #[serde(default)]
-    pub identification:     Option<String>,
+    pub identification: Option<String>,
     #[serde(default)]
-    pub cors:               bool,
+    pub cors: bool,
     #[serde(default)]
     pub congestion_control: Option<String>,
     /// How long to wait for open connections at shutdown.
     #[serde(deserialize_with = "deserialize_secs", default = "default_shutdown_timeout")]
-    pub shutdown_timeout:   Duration,
+    pub shutdown_timeout: Duration,
     /// Proxies whose `X-Forwarded-For` header the server trusts. Empty by
     /// default: the server ignores the header.
     #[serde(default)]
     #[cfg_attr(not(feature = "pam"), allow(dead_code))]
-    pub trusted_proxies:    Vec<TrustedProxy>,
+    pub trusted_proxies: Vec<TrustedProxy>,
 }
 
 fn default_shutdown_timeout() -> Duration {
@@ -97,19 +97,19 @@ pub struct Accounts {
     #[serde(rename = "acct-type", default)]
     pub acct_type: Option<AcctType>,
     #[serde(default)]
-    pub realm:     Option<String>,
+    pub realm: Option<String>,
 }
 
 // The [pam] section is accepted even if PAM support is not compiled in.
 #[cfg_attr(not(feature = "pam"), allow(dead_code))]
 #[derive(Deserialize, Debug, Clone, Default)]
 pub struct Pam {
-    pub service:       String,
+    pub service: String,
     #[serde(rename = "cache-timeout")]
     pub cache_timeout: Option<usize>,
     /// Number of PAM worker processes.
     #[serde(alias = "workers")]
-    pub threads:       Option<usize>,
+    pub threads: Option<usize>,
 }
 
 #[cfg(feature = "pam")]
@@ -130,35 +130,35 @@ pub struct Unix {
     #[serde(rename = "cache-timeout")]
     pub cache_timeout: Option<usize>,
     #[serde(rename = "min-uid", default)]
-    pub min_uid:       Option<u32>,
+    pub min_uid: Option<u32>,
     #[serde(rename = "supplementary-groups", default)]
-    pub aux_groups:    bool,
+    pub aux_groups: bool,
 }
 
 #[derive(Deserialize, Debug, Clone)]
 pub struct Location {
     #[serde(default)]
-    pub route:            Vec<String>,
+    pub route: Vec<String>,
     #[serde(deserialize_with = "deserialize_methodset", default)]
-    pub methods:          Option<DavMethodSet>,
+    pub methods: Option<DavMethodSet>,
     #[serde(default)]
-    pub auth:             Option<Auth>,
+    pub auth: Option<Auth>,
     #[serde(default, flatten)]
-    pub accounts:         Accounts,
-    pub handler:          Handler,
+    pub accounts: Accounts,
+    pub handler: Handler,
     #[serde(default)]
-    pub setuid:           bool,
-    pub directory:        String,
+    pub setuid: bool,
+    pub directory: String,
     #[serde(default, alias = "hide-symlinks")]
-    pub hide_symlinks:    Option<bool>,
+    pub hide_symlinks: Option<bool>,
     #[serde(default)]
-    pub indexfile:        Option<String>,
+    pub indexfile: Option<String>,
     #[serde(default)]
-    pub autoindex:        bool,
+    pub autoindex: bool,
     #[serde(rename = "case-insensitive", default)]
     pub case_insensitive: Option<CaseInsensitive>,
     #[serde(default)]
-    pub on_notfound:      Option<OnNotfound>,
+    pub on_notfound: Option<OnNotfound>,
 }
 
 #[derive(Deserialize, Debug, Clone, Copy)]
@@ -210,14 +210,18 @@ pub enum OnNotfound {
 // usernames and groupnames.
 #[allow(unused)]
 pub fn deserialize_user<'de, D>(deserializer: D) -> Result<Option<u32>, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     let s = String::deserialize(deserializer)?;
     s.parse::<u32>().map(Some).map_err(serde::de::Error::custom)
 }
 
 #[allow(unused)]
 pub fn deserialize_group<'de, D>(deserializer: D) -> Result<Option<u32>, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     let s = String::deserialize(deserializer)?;
     s.parse::<u32>().map(Some).map_err(serde::de::Error::custom)
 }
@@ -227,7 +231,9 @@ where D: Deserializer<'de> {
 // Not `#[serde(untagged)]`: that replaces the parse error of an address
 // with "data did not match any variant".
 pub fn deserialize_listen<'de, D>(deserializer: D) -> Result<Vec<ListenAddr>, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     struct AddrVisitor;
 
     impl<'de> Visitor<'de> for AddrVisitor {
@@ -251,12 +257,16 @@ where D: Deserializer<'de> {
 
 // A number of seconds.
 fn deserialize_secs<'de, D>(deserializer: D) -> Result<Duration, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     u64::deserialize(deserializer).map(Duration::from_secs)
 }
 
 pub fn deserialize_methodset<'de, D>(deserializer: D) -> Result<Option<DavMethodSet>, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     let m = Vec::<String>::deserialize(deserializer)?;
     DavMethodSet::from_vec(m)
         .map(Some)
@@ -264,7 +274,9 @@ where D: Deserializer<'de> {
 }
 
 pub fn deserialize_authtype<'de, D>(deserializer: D) -> Result<Option<AuthType>, D::Error>
-where D: Deserializer<'de> {
+where
+    D: Deserializer<'de>,
+{
     let s = String::deserialize(deserializer)?;
     if let Some(name) = s.strip_prefix("htpasswd.") {
         return Ok(Some(AuthType::HtPasswd(name.to_string())));

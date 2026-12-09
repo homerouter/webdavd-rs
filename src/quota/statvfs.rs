@@ -5,7 +5,7 @@ use std::io;
 /// Used and available bytes of a filesystem.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct FsSpace {
-    pub used:  u64,
+    pub used: u64,
     /// Bytes available to unprivileged users.
     pub avail: u64,
 }
@@ -19,7 +19,7 @@ impl FsSpace {
     fn from_counts(frsize: u64, bsize: u64, blocks: u64, bfree: u64, bavail: u64) -> Self {
         let unit = if frsize != 0 { frsize } else { bsize.max(1) };
         FsSpace {
-            used:  blocks.saturating_sub(bfree).saturating_mul(unit),
+            used: blocks.saturating_sub(bfree).saturating_mul(unit),
             avail: bavail.saturating_mul(unit),
         }
     }
@@ -76,7 +76,7 @@ mod tests {
         assert_eq!(
             space,
             FsSpace {
-                used:  600 * 4096,
+                used: 600 * 4096,
                 avail: 300 * 4096,
             }
         );
@@ -88,7 +88,7 @@ mod tests {
         assert_eq!(
             space,
             FsSpace {
-                used:  90 * 512,
+                used: 90 * 512,
                 avail: 50 * 512,
             }
         );
@@ -112,7 +112,7 @@ mod tests {
         assert_eq!(
             space,
             FsSpace {
-                used:  u64::MAX,
+                used: u64::MAX,
                 avail: u64::MAX,
             }
         );

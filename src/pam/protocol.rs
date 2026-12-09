@@ -45,10 +45,10 @@ const READ_CHUNK: usize = 64 * 1024;
 #[derive(Clone, PartialEq, Eq)]
 pub struct AuthRequest {
     pub service: String,
-    pub user:    String,
-    pub pass:    String,
+    pub user: String,
+    pub pass: String,
     /// Remote host. Empty if not known.
-    pub remip:   String,
+    pub remip: String,
 }
 
 // Never show the password, at any log level.
@@ -184,19 +184,15 @@ impl RpcMessage {
 
     fn decode(payload: &mut Payload<'_>) -> io::Result<Self> {
         match payload.u8()? {
-            KIND_REQUEST => {
-                Ok(RpcMessage::Request {
-                    id:     payload.u64()?,
-                    method: Method::decode(payload)?,
-                })
-            },
+            KIND_REQUEST => Ok(RpcMessage::Request {
+                id: payload.u64()?,
+                method: Method::decode(payload)?,
+            }),
             KIND_NOTIFICATION => Ok(RpcMessage::Notification(Notification::decode(payload)?)),
-            KIND_RESPONSE => {
-                Ok(RpcMessage::Response {
-                    id:     payload.u64()?,
-                    result: RpcResult::decode(payload)?,
-                })
-            },
+            KIND_RESPONSE => Ok(RpcMessage::Response {
+                id: payload.u64()?,
+                result: RpcResult::decode(payload)?,
+            }),
             kind => Err(invalid_data(format!("unknown message kind {:#04x}", kind))),
         }
     }
@@ -228,14 +224,12 @@ impl Method {
     fn decode(payload: &mut Payload<'_>) -> io::Result<Self> {
         match payload.u8()? {
             METHOD_PING => Ok(Method::Ping),
-            METHOD_AUTH => {
-                Ok(Method::Auth(AuthRequest {
-                    service: payload.string()?,
-                    user:    payload.string()?,
-                    pass:    payload.string()?,
-                    remip:   payload.string()?,
-                }))
-            },
+            METHOD_AUTH => Ok(Method::Auth(AuthRequest {
+                service: payload.string()?,
+                user: payload.string()?,
+                pass: payload.string()?,
+                remip: payload.string()?,
+            })),
             tag => Err(invalid_data(format!("unknown method {:#04x}", tag))),
         }
     }
@@ -282,11 +276,9 @@ impl RpcResult {
     fn decode(payload: &mut Payload<'_>) -> io::Result<Self> {
         match payload.u8()? {
             RESULT_PONG => Ok(RpcResult::Pong),
-            RESULT_AUTH_OK => {
-                Ok(RpcResult::AuthOk {
-                    user: payload.string()?,
-                })
-            },
+            RESULT_AUTH_OK => Ok(RpcResult::AuthOk {
+                user: payload.string()?,
+            }),
             RESULT_REJECTED => Ok(RpcResult::Rejected(payload.string()?)),
             RESULT_UNAVAILABLE => Ok(RpcResult::Unavailable(payload.string()?)),
             RESULT_CANCELLED => Ok(RpcResult::Cancelled),
@@ -439,9 +431,9 @@ mod tests {
     fn auth_request() -> AuthRequest {
         AuthRequest {
             service: "webdav".into(),
-            user:    "alice".into(),
-            pass:    "s3cr3t-pässword".into(),
-            remip:   "192.0.2.1".into(),
+            user: "alice".into(),
+            pass: "s3cr3t-pässword".into(),
+            remip: "192.0.2.1".into(),
         }
     }
 

@@ -4,9 +4,9 @@
 use std::default::Default;
 use std::fmt::Debug;
 
+use dav_server::{DavMethod, DavMethodSet};
 use lazy_static::lazy_static;
 use regex::bytes::{Match, Regex, RegexSet};
-use dav_server::{DavMethod, DavMethodSet};
 
 /// Every method that a [`DavMethodSet`] can hold, with its HTTP name.
 ///
@@ -57,24 +57,24 @@ fn union(a: DavMethodSet, b: DavMethodSet) -> DavMethodSet {
 // internal representation of a route.
 #[derive(Debug)]
 struct Route<T: Debug> {
-    regex:   Regex,
+    regex: Regex,
     methods: Option<DavMethodSet>,
-    data:    T,
+    data: T,
 }
 
 /// A matched route.
 #[derive(Debug)]
 pub struct MatchedRoute<'t, 'p, T: Debug> {
     pub methods: Option<DavMethodSet>,
-    pub params:  Vec<Option<Param<'p>>>,
-    pub data:    &'t T,
+    pub params: Vec<Option<Param<'p>>>,
+    pub data: &'t T,
 }
 
 /// All matching routes for a path, and the methods allowed on that path.
 #[derive(Debug)]
 pub struct RouteMatch<'t, 'p, T: Debug> {
     /// Routes whose path matched and whose methods allow the request method.
-    pub routes:  Vec<MatchedRoute<'t, 'p, T>>,
+    pub routes: Vec<MatchedRoute<'t, 'p, T>>,
     /// The union of the methods of every route whose path matched, or `None`
     /// if no route's path matched at all.
     pub allowed: Option<DavMethodSet>,
@@ -146,8 +146,7 @@ impl<T: Debug> Builder<T> {
         route: impl AsRef<str>,
         methods: Option<DavMethodSet>,
         data: T,
-    ) -> Result<&mut Self, regex::Error>
-    {
+    ) -> Result<&mut Self, regex::Error> {
         let route = route.as_ref();
         // Might be a regexp
         if route.starts_with("^") {
@@ -163,16 +162,14 @@ impl<T: Debug> Builder<T> {
         // the entire string.
         let re_route = route
             .chars()
-            .map(|c| {
-                match c {
-                    '*' => '\u{e001}',
-                    '(' => '\u{e002}',
-                    ')' => '\u{e003}',
-                    '\u{e001}' => ' ',
-                    '\u{e002}' => ' ',
-                    '\u{e003}' => ' ',
-                    c => c,
-                }
+            .map(|c| match c {
+                '*' => '\u{e001}',
+                '(' => '\u{e002}',
+                ')' => '\u{e003}',
+                '\u{e001}' => ' ',
+                '\u{e002}' => ' ',
+                '\u{e003}' => ' ',
+                c => c,
             })
             .collect::<String>();
         let re_route = regex::escape(&re_route);
@@ -221,14 +218,14 @@ impl<T: Debug> Builder<T> {
 /// Dead simple HTTP router.
 #[derive(Debug)]
 pub struct Router<T: Debug> {
-    set:    RegexSet,
+    set: RegexSet,
     routes: Vec<Route<T>>,
 }
 
 impl<T: Debug> Default for Router<T> {
     fn default() -> Router<T> {
         Router {
-            set:    RegexSet::new(&[] as &[&str]).unwrap(),
+            set: RegexSet::new(&[] as &[&str]).unwrap(),
             routes: Vec::new(),
         }
     }
@@ -248,8 +245,7 @@ impl<T: Debug> Router<T> {
         path: &'a [u8],
         method: DavMethod,
         param_names: &[&str],
-    ) -> RouteMatch<'_, 'a, T>
-    {
+    ) -> RouteMatch<'_, 'a, T> {
         let mut routes = Vec::new();
         let mut allowed: Option<DavMethodSet> = None;
         for idx in self.set.matches(path) {

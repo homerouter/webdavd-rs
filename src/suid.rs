@@ -27,10 +27,10 @@ mod setuid {
 
     // current credentials of this thread.
     struct UgidState {
-        ruid:   u32,
-        euid:   u32,
-        rgid:   u32,
-        egid:   u32,
+        ruid: u32,
+        euid: u32,
+        rgid: u32,
+        egid: u32,
         groups: Vec<u32>,
     }
 
@@ -38,10 +38,10 @@ mod setuid {
         fn new() -> UgidState {
             super::THREAD_SWITCH_UGID_USED.store(true, Ordering::Release);
             UgidState {
-                ruid:   unsafe { libc::getuid() } as u32,
-                euid:   unsafe { libc::geteuid() } as u32,
-                rgid:   unsafe { libc::getgid() } as u32,
-                egid:   unsafe { libc::getegid() } as u32,
+                ruid: unsafe { libc::getuid() } as u32,
+                euid: unsafe { libc::geteuid() } as u32,
+                rgid: unsafe { libc::getgid() } as u32,
+                egid: unsafe { libc::getegid() } as u32,
                 groups: getgroups().expect("UgidState::new"),
             }
         }
@@ -69,9 +69,10 @@ mod setuid {
             if res < 0 {
                 return Err(oserr(res, format!("getgroups({}, buffer)", size)));
             }
-            return Err(io::Error::other(
-                format!("getgroups({}, buffer): returned {}", size, res),
-            ));
+            return Err(io::Error::other(format!(
+                "getgroups({}, buffer): returned {}",
+                size, res
+            )));
         }
 
         Ok(groups)
@@ -189,8 +190,8 @@ use self::setuid::thread_switch_ugid;
 
 #[derive(Clone, Debug)]
 struct UgidCreds {
-    pub uid:    u32,
-    pub gid:    u32,
+    pub uid: u32,
+    pub gid: u32,
     pub groups: Vec<u32>,
 }
 
@@ -204,19 +205,19 @@ pub struct UgidSwitchGuard {
 
 impl UgidSwitch {
     pub fn new(creds: Option<(u32, u32, &[u32])>) -> UgidSwitch {
-        let target_creds = creds.map(|(uid, gid, groups)| {
-            UgidCreds {
-                uid,
-                gid,
-                groups: groups.into(),
-            }
+        let target_creds = creds.map(|(uid, gid, groups)| UgidCreds {
+            uid,
+            gid,
+            groups: groups.into(),
         });
         UgidSwitch { target_creds }
     }
 
     #[allow(dead_code)]
     pub fn run<F, R>(&self, func: F) -> R
-    where F: FnOnce() -> R {
+    where
+        F: FnOnce() -> R,
+    {
         let _guard = self.guard();
         func()
     }

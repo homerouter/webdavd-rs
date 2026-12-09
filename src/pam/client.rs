@@ -34,9 +34,9 @@ const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 /// How to start the broker.
 #[derive(Debug, Clone)]
 pub struct BrokerOptions {
-    pub(super) command:         ProcessCommand,
+    pub(super) command: ProcessCommand,
     pub(super) startup_timeout: Duration,
-    pub(super) deadline:        Duration,
+    pub(super) deadline: Duration,
 }
 
 impl BrokerOptions {
@@ -115,12 +115,12 @@ pub struct PamAuth {
 struct Shared {
     /// Encoded messages for the broker. Unbounded, so that sending never
     /// waits; each caller sends one request and at most one `Cancel`.
-    frames:   mpsc::UnboundedSender<Vec<u8>>,
-    pending:  PendingTable,
-    next_id:  AtomicU64,
+    frames: mpsc::UnboundedSender<Vec<u8>>,
+    pending: PendingTable,
+    next_id: AtomicU64,
     deadline: Duration,
     /// Completes when the driver task ends (see [`drive`]).
-    stopped:  futures::future::Shared<BoxFuture<'static, ()>>,
+    stopped: futures::future::Shared<BoxFuture<'static, ()>>,
 }
 
 impl PamAuth {
@@ -175,9 +175,9 @@ impl PamAuth {
         let id = shared.next_id.fetch_add(1, Ordering::Relaxed);
         let method = Method::Auth(AuthRequest {
             service: service.to_owned(),
-            user:    user.to_owned(),
-            pass:    pass.to_owned(),
-            remip:   remip.unwrap_or_default().to_owned(),
+            user: user.to_owned(),
+            pass: pass.to_owned(),
+            remip: remip.unwrap_or_default().to_owned(),
         });
         // Encode here, so that an invalid request never reaches the broker.
         let frame = (RpcMessage::Request { id, method })
@@ -220,7 +220,7 @@ impl PamAuth {
 /// when the `auth()` future is dropped. Does nothing after the response.
 struct CancelOnDrop<'a> {
     shared: &'a Shared,
-    id:     u64,
+    id: u64,
 }
 
 impl Drop for CancelOnDrop<'_> {

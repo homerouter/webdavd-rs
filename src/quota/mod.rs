@@ -28,7 +28,7 @@ use statvfs::FsSpace;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct QuotaInfo {
     /// Number of bytes in use.
-    pub bytes_used:  u64,
+    pub bytes_used: u64,
     /// Number of bytes in use plus the number of bytes still available.
     pub bytes_limit: Option<u64>,
 }
@@ -36,7 +36,7 @@ pub struct QuotaInfo {
 /// User quota usage and limit, in bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct UserQuota {
-    used:  u64,
+    used: u64,
     /// `None` means that no limit applies.
     limit: Option<u64>,
 }
@@ -77,15 +77,13 @@ fn effective_quota(space: FsSpace, user: Option<UserQuota>) -> QuotaInfo {
         }) => {
             let avail = limit.saturating_sub(used).min(space.avail);
             QuotaInfo {
-                bytes_used:  used,
+                bytes_used: used,
                 bytes_limit: Some(used.saturating_add(avail)),
             }
         },
-        _ => {
-            QuotaInfo {
-                bytes_used:  space.used,
-                bytes_limit: Some(space.used.saturating_add(space.avail)),
-            }
+        _ => QuotaInfo {
+            bytes_used: space.used,
+            bytes_limit: Some(space.used.saturating_add(space.avail)),
         },
     }
 }
@@ -159,7 +157,7 @@ mod tests {
     use super::*;
 
     const SPACE: FsSpace = FsSpace {
-        used:  1000,
+        used: 1000,
         avail: 500,
     };
 
@@ -173,7 +171,7 @@ mod tests {
     #[test]
     fn statvfs_only_without_user_quota() {
         let expected = QuotaInfo {
-            bytes_used:  1000,
+            bytes_used: 1000,
             bytes_limit: Some(1500),
         };
         assert_eq!(effective_quota(SPACE, None), expected);
@@ -187,7 +185,7 @@ mod tests {
         assert_eq!(
             info,
             QuotaInfo {
-                bytes_used:  100,
+                bytes_used: 100,
                 bytes_limit: Some(300),
             }
         );
@@ -199,7 +197,7 @@ mod tests {
         assert_eq!(
             info,
             QuotaInfo {
-                bytes_used:  100,
+                bytes_used: 100,
                 bytes_limit: Some(600),
             }
         );
@@ -211,7 +209,7 @@ mod tests {
         assert_eq!(
             info,
             QuotaInfo {
-                bytes_used:  400,
+                bytes_used: 400,
                 bytes_limit: Some(400),
             }
         );
@@ -220,7 +218,7 @@ mod tests {
     #[test]
     fn merge_saturates() {
         let space = FsSpace {
-            used:  u64::MAX,
+            used: u64::MAX,
             avail: u64::MAX,
         };
         assert_eq!(effective_quota(space, None).bytes_limit, Some(u64::MAX));
@@ -257,7 +255,7 @@ mod tests {
     #[test]
     fn check_path_falls_back_to_statvfs() {
         let expected = QuotaInfo {
-            bytes_used:  0,
+            bytes_used: 0,
             bytes_limit: Some(0),
         };
         let uid = unsafe { libc::getuid() };

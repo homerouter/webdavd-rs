@@ -5,11 +5,11 @@ name = "webdavd"
 # - Update html_root_url in src/main.rs
 # - Update CHANGELOG.md.
 # - Create git tag webdavd-0.x.y
-version = "0.4.0"
+version = "0.4.5"
 
 description = "webdav/http server with support for user accounts"
 documentation = "https://docs.rs/webdavd"
-repository = "https://github.com/ArcticLampyrid/webdavd-rs"
+repository = "https://github.com/homerouter/webdavd-rs"
 authors = [
     "Miquel van Smoorenburg <mike@langeraar.net>",
     "alampy <https://alampy.com>",

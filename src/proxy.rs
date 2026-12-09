@@ -35,7 +35,7 @@ pub struct IpNet {
     /// zero. Never an IPv4-mapped IPv6 address.
     network: IpAddr,
     /// Not more than the bit length of `network`.
-    prefix:  u8,
+    prefix: u8,
 }
 
 impl IpNet {
@@ -156,7 +156,9 @@ impl fmt::Display for TrustedProxy {
 
 impl<'de> Deserialize<'de> for TrustedProxy {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where D: Deserializer<'de> {
+    where
+        D: Deserializer<'de>,
+    {
         let s = String::deserialize(deserializer)?;
         s.parse().map_err(serde::de::Error::custom)
     }

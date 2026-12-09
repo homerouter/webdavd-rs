@@ -118,8 +118,8 @@ fn set_process_name() {
 #[derive(Debug, Clone)]
 struct ProcessCommand {
     program: PathBuf,
-    args:    Vec<OsString>,
-    envs:    Vec<(OsString, OsString)>,
+    args: Vec<OsString>,
+    envs: Vec<(OsString, OsString)>,
 }
 
 impl ProcessCommand {
@@ -131,8 +131,8 @@ impl ProcessCommand {
     {
         Ok(ProcessCommand {
             program: current_exe()?,
-            args:    args.into_iter().map(Into::into).collect(),
-            envs:    Vec::new(),
+            args: args.into_iter().map(Into::into).collect(),
+            envs: Vec::new(),
         })
     }
 

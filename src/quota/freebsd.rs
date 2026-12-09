@@ -18,12 +18,12 @@ const DEV_BSIZE: u64 = 512;
 struct Dqblk {
     dqb_bhardlimit: u64,
     dqb_bsoftlimit: u64,
-    dqb_curblocks:  u64,
+    dqb_curblocks: u64,
     dqb_ihardlimit: u64,
     dqb_isoftlimit: u64,
-    dqb_curinodes:  u64,
-    dqb_btime:      i64,
-    dqb_itime:      i64,
+    dqb_curinodes: u64,
+    dqb_btime: i64,
+    dqb_itime: i64,
 }
 
 extern "C" {
@@ -36,7 +36,7 @@ const fn qcmd(cmd: c_int, kind: c_int) -> c_int {
 }
 
 pub(super) struct Target<'a> {
-    path:  &'a Path,
+    path: &'a Path,
     cpath: CString,
 }
 

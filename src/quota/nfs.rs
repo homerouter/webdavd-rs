@@ -115,9 +115,9 @@ enum Transport {
 }
 
 struct RpcClient {
-    ip:        IpAddr,
+    ip: IpAddr,
     transport: Transport,
-    deadline:  Instant,
+    deadline: Instant,
 }
 
 impl RpcClient {
@@ -265,26 +265,20 @@ fn reply_payload(xid: u32, reply: &[u8]) -> io::Result<Option<Vec<u8>>> {
         return Ok(None);
     }
     match msg.reply_body() {
-        Some(ReplyBody::Accepted(accepted)) => {
-            match accepted.status() {
-                AcceptedStatus::Success(payload) => Ok(Some(payload.to_vec())),
-                AcceptedStatus::ProgramUnavailable |
-                AcceptedStatus::ProgramMismatch { .. } |
-                AcceptedStatus::ProcedureUnavailable => {
-                    Err(io::Error::new(
-                        io::ErrorKind::Unsupported,
-                        format!("RPC call not supported: {:?}", accepted.status()),
-                    ))
-                },
-                status => Err(io::Error::other(format!("RPC call failed: {:?}", status))),
-            }
+        Some(ReplyBody::Accepted(accepted)) => match accepted.status() {
+            AcceptedStatus::Success(payload) => Ok(Some(payload.to_vec())),
+            AcceptedStatus::ProgramUnavailable
+            | AcceptedStatus::ProgramMismatch { .. }
+            | AcceptedStatus::ProcedureUnavailable => Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                format!("RPC call not supported: {:?}", accepted.status()),
+            )),
+            status => Err(io::Error::other(format!("RPC call failed: {:?}", status))),
         },
-        Some(ReplyBody::Denied(rejected)) => {
-            Err(io::Error::new(
-                io::ErrorKind::PermissionDenied,
-                format!("RPC call rejected: {:?}", rejected),
-            ))
-        },
+        Some(ReplyBody::Denied(rejected)) => Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            format!("RPC call rejected: {:?}", rejected),
+        )),
         None => Err(invalid_data("RPC message is not a reply")),
     }
 }
@@ -349,11 +343,11 @@ fn decode_getquota_result(payload: &[u8]) -> io::Result<UserQuota> {
 /// `struct rquota`. Times are not used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Rquota {
-    bsize:      i32,
-    active:     bool,
+    bsize: i32,
+    active: bool,
     bhardlimit: u32,
     bsoftlimit: u32,
-    curblocks:  u32,
+    curblocks: u32,
 }
 
 impl Rquota {
@@ -380,11 +374,9 @@ impl Rquota {
             .filter(|&bsize| bsize > 0)
             .ok_or_else(|| invalid_data(format!("invalid rquota block size {}", self.bsize)))?;
         // 0 and 0xffffffff both mean "no limit".
-        let bytes = |blocks: u32| {
-            match blocks {
-                u32::MAX => 0,
-                blocks => u64::from(blocks) * bsize,
-            }
+        let bytes = |blocks: u32| match blocks {
+            u32::MAX => 0,
+            blocks => u64::from(blocks) * bsize,
         };
         let used = u64::from(self.curblocks) * bsize;
         Ok(if self.active {
@@ -540,7 +532,7 @@ mod tests {
         assert_eq!(
             decode_getquota_result(&payload).unwrap(),
             UserQuota {
-                used:  50 * 1024,
+                used: 50 * 1024,
                 limit: Some(100 * 1024),
             }
         );
@@ -554,7 +546,7 @@ mod tests {
         assert_eq!(
             unlimited([1024, 1, 0, 0, 50, 0, 0, 0, 0, 0]),
             UserQuota {
-                used:  50 * 1024,
+                used: 50 * 1024,
                 limit: None,
             }
         );

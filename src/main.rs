@@ -7,7 +7,7 @@
 //! This is an application. There is no API documentation here.
 //! If you want to build your _own_ webdav server, use the `dav-server` crate.
 //!
-//! See the [GitHub repository](https://github.com/ArcticLampyrid/webdavd-rs/)
+//! See the [GitHub repository](https://github.com/homerouter/webdavd-rs/)
 //! for documentation on how to run the server.
 //!
 
@@ -52,7 +52,10 @@ use dav_server::{fakels::FakeLs, fs::GuardedFileSystem, ls::DavLockSystem};
 use headers::{authorization::Basic, Authorization, HeaderMapExt};
 use http::status::StatusCode;
 use http_body_util::{combinators::BoxBody, BodyExt, Empty};
-use hyper::{body::{Body as _, Incoming}, service::service_fn};
+use hyper::{
+    body::{Body as _, Incoming},
+    service::service_fn,
+};
 use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto;
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -79,9 +82,9 @@ const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 // Contains "state" and a handle to the config.
 #[derive(Clone)]
 struct Server {
-    dh:       DavHandler,
-    auth:     auth::Auth,
-    config:   Arc<config::Config>,
+    dh: DavHandler,
+    auth: auth::Auth,
+    config: Arc<config::Config>,
     /// `None` when the cache is disabled.
     pw_cache: Option<moka::sync::Cache<String, Arc<unixuser::User>>>,
 }
@@ -238,14 +241,12 @@ impl Server {
         // See if we matched a :user parameter
         // If so, it must be valid UTF-8, or we return NOT_FOUND.
         let user_param = match route.params[0].as_ref() {
-            Some(p) => {
-                match p.as_str() {
-                    Some(p) => Some(p),
-                    None => {
-                        debug!("handle: invalid utf-8 in :user part of path");
-                        return self.error(StatusCode::NOT_FOUND).await;
-                    },
-                }
+            Some(p) => match p.as_str() {
+                Some(p) => Some(p),
+                None => {
+                    debug!("handle: invalid utf-8 in :user part of path");
+                    return self.error(StatusCode::NOT_FOUND).await;
+                },
             },
             None => None,
         };
@@ -568,7 +569,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let tls = srv.tls_listen.iter().map(|addr| (addr, tls_acceptor.clone()));
         let bind_opts = BindOptions {
             congestion_control: srv.congestion_control.as_deref(),
-            socket_owner:       run_as,
+            socket_owner: run_as,
         };
 
         // Register the signal handlers after PAM/TLS setup and right before
@@ -755,7 +756,9 @@ fn is_connection_error(e: &io::Error) -> bool {
 // Serve HTTP/1.1 and HTTP/2 on a single connection. When the shutdown
 // starts, finish the open requests, then close the connection.
 async fn serve_connection<S>(dav_server: Server, stream: S, peer: PeerAddr, mut shutdown: Shutdown)
-where S: AsyncRead + AsyncWrite + Send + Unpin + 'static {
+where
+    S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
+{
     let service = service_fn(move |req: http::Request<Incoming>| {
         let dav_server = dav_server.clone();
         async move { dav_server.route(req.map(BodyExt::boxed), peer).await }
@@ -909,16 +912,16 @@ mod tests {
         /// A server on a Unix socket in a temporary directory. The location
         /// `/files/` serves the directory, read-write.
         struct TestServer {
-            dir:  TempDir,
+            dir: TempDir,
             sock: PathBuf,
         }
 
         /// What `main` passes to `shutdown_gracefully`.
         struct Running {
-            controller:   ShutdownController,
-            tasks:        JoinSet<()>,
+            controller: ShutdownController,
+            tasks: JoinSet<()>,
             auth_stopped: BoxFuture<'static, ()>,
-            timeout:      Duration,
+            timeout: Duration,
         }
 
         impl TestServer {

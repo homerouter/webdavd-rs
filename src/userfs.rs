@@ -11,13 +11,13 @@ use crate::suid::UgidSwitch;
 
 #[derive(Clone)]
 pub struct UserFs {
-    pub fs:  LocalFs,
+    pub fs: LocalFs,
     // basedir and uid are only used for quota lookups.
     #[cfg_attr(not(feature = "quota"), allow(dead_code))]
     basedir: PathBuf,
     /// Target user, `None` when the server does not switch uid.
     #[cfg_attr(not(feature = "quota"), allow(dead_code))]
-    uid:     Option<u32>,
+    uid: Option<u32>,
 }
 
 impl UserFs {
@@ -27,8 +27,7 @@ impl UserFs {
         public: bool,
         case_insensitive: bool,
         macos: bool,
-    ) -> Box<UserFs>
-    {
+    ) -> Box<UserFs> {
         // uid is used for quota() calls.
         let uid = target_creds.as_ref().map(|ugid| ugid.0);
 
@@ -39,7 +38,7 @@ impl UserFs {
 
         Box::new(UserFs {
             basedir: dir.as_ref().to_path_buf(),
-            fs:      *LocalFs::new_with_fs_access_guard(
+            fs: *LocalFs::new_with_fs_access_guard(
                 dir,
                 public,
                 case_insensitive,
@@ -109,8 +108,7 @@ impl DavFileSystem for UserFs {
         &'a self,
         path: &'a DavPath,
         meta: ReadDirMeta,
-    ) -> FsFuture<'a, FsStream<Box<dyn DavDirEntry>>>
-    {
+    ) -> FsFuture<'a, FsStream<Box<dyn DavDirEntry>>> {
         self.fs.read_dir(path, meta)
     }
 

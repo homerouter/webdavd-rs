@@ -9,14 +9,14 @@ use tokio::task::block_in_place;
 #[allow(dead_code)]
 #[derive(Debug)]
 pub struct User {
-    pub name:   String,
+    pub name: String,
     pub passwd: String,
-    pub gecos:  String,
-    pub uid:    u32,
-    pub gid:    u32,
+    pub gecos: String,
+    pub uid: u32,
+    pub gid: u32,
     pub groups: Vec<u32>,
-    pub dir:    PathBuf,
-    pub shell:  PathBuf,
+    pub dir: PathBuf,
+    pub shell: PathBuf,
 }
 
 unsafe fn cptr_to_osstr<'a>(c: *const libc::c_char) -> &'a OsStr {
@@ -38,13 +38,13 @@ unsafe fn to_user(pwd: &libc::passwd) -> User {
 
     // then turn the slices into safe owned values.
     User {
-        name:   cs_name.to_string_lossy().into_owned(),
+        name: cs_name.to_string_lossy().into_owned(),
         passwd: cs_passwd.to_string_lossy().into_owned(),
-        gecos:  cs_gecos.to_string_lossy().into_owned(),
-        dir:    cs_dir.to_path_buf(),
-        shell:  cs_shell.to_path_buf(),
-        uid:    pwd.pw_uid,
-        gid:    pwd.pw_gid,
+        gecos: cs_gecos.to_string_lossy().into_owned(),
+        dir: cs_dir.to_path_buf(),
+        shell: cs_shell.to_path_buf(),
+        uid: pwd.pw_uid,
+        gid: pwd.pw_gid,
         groups: Vec::new(),
     }
 }

@@ -114,12 +114,12 @@ fn quotactl_device(device: &Path, uid: u32) -> io::Result<UserQuota> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct MountEntry {
     /// Device number; not available in `/proc/self/mounts`.
-    dev:         Option<u64>,
+    dev: Option<u64>,
     mount_point: PathBuf,
-    fstype:      String,
-    source:      String,
+    fstype: String,
+    source: String,
     /// Superblock options (mountinfo) or all options (mounts).
-    options:     String,
+    options: String,
 }
 
 impl MountEntry {
@@ -200,11 +200,11 @@ fn parse_mountinfo(data: &[u8]) -> Vec<MountEntry> {
             let (major, minor) = std::str::from_utf8(fields[2]).ok()?.split_once(':')?;
             let post = &fields[sep + 1..];
             Some(MountEntry {
-                dev:         Some(libc::makedev(major.parse().ok()?, minor.parse().ok()?)),
+                dev: Some(libc::makedev(major.parse().ok()?, minor.parse().ok()?)),
                 mount_point: PathBuf::from(unescape(fields[4])),
-                fstype:      unescape_lossy(post.first()?),
-                source:      unescape_lossy(post.get(1)?),
-                options:     post.get(2).map_or_else(String::new, |opts| unescape_lossy(opts)),
+                fstype: unescape_lossy(post.first()?),
+                source: unescape_lossy(post.get(1)?),
+                options: post.get(2).map_or_else(String::new, |opts| unescape_lossy(opts)),
             })
         })
         .collect()
@@ -217,11 +217,11 @@ fn parse_mounts(data: &[u8]) -> Vec<MountEntry> {
         .filter_map(|line| {
             let fields = fields(line);
             Some(MountEntry {
-                dev:         None,
+                dev: None,
                 mount_point: PathBuf::from(unescape(fields.get(1)?)),
-                fstype:      unescape_lossy(fields.get(2)?),
-                source:      unescape_lossy(fields.first()?),
-                options:     fields
+                fstype: unescape_lossy(fields.get(2)?),
+                source: unescape_lossy(fields.first()?),
+                options: fields
                     .get(3)
                     .map_or_else(String::new, |opts| unescape_lossy(opts)),
             })
@@ -290,11 +290,11 @@ garbage line
         assert_eq!(
             mounts[2],
             MountEntry {
-                dev:         Some(dev(8, 3)),
+                dev: Some(dev(8, 3)),
                 mount_point: PathBuf::from("/home"),
-                fstype:      "xfs".into(),
-                source:      "/dev/sda3".into(),
-                options:     "rw,usrquota".into(),
+                fstype: "xfs".into(),
+                source: "/dev/sda3".into(),
+                options: "rw,usrquota".into(),
             }
         );
     }
@@ -393,7 +393,7 @@ garbage line
         assert_eq!(
             quota_from_dqblk(&dq),
             UserQuota {
-                used:  5000,
+                used: 5000,
                 limit: None,
             }
         );

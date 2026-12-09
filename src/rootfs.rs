@@ -17,15 +17,17 @@ use crate::userfs::UserFs;
 #[derive(Clone)]
 pub struct RootFs {
     user: String,
-    fs:   UserFs,
+    fs: UserFs,
 }
 
 impl RootFs {
     pub fn new<P>(dir: P, user: Option<String>, creds: Option<(u32, u32, &[u32])>) -> Box<RootFs>
-    where P: AsRef<Path> + Clone {
+    where
+        P: AsRef<Path> + Clone,
+    {
         Box::new(RootFs {
             user: user.unwrap_or_default(),
-            fs:   *UserFs::new(dir, creds, false, false, true),
+            fs: *UserFs::new(dir, creds, false, false, true),
         })
     }
 }
@@ -54,8 +56,7 @@ impl DavFileSystem for RootFs {
         &'a self,
         path: &'a DavPath,
         _meta: ReadDirMeta,
-    ) -> FsFuture<'a, FsStream<Box<dyn DavDirEntry>>>
-    {
+    ) -> FsFuture<'a, FsStream<Box<dyn DavDirEntry>>> {
         Box::pin(async move {
             let mut v = Vec::new();
             if !self.user.is_empty() {
