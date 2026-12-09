@@ -1,4 +1,44 @@
-webdavd-rs (0.4) unreleased; urgency=low
+webdavd-rs (0.4.5-1) unstable; urgency=medium
+
+  * Release 0.4.5.
+  * Rename project, binary and packages from webdav-server to webdavd
+    (config now /etc/webdavd.toml, unit webdavd.service).
+  * Add TLS listener, symlink hiding and PAM conversation tests to CI.
+
+ -- debiansid <9624961+debiansid@users.noreply.github.com>  Mon, 23 Nov 2026 22:00:00 +0800
+
+webdav-server-rs (0.4.4-1) unstable; urgency=medium
+
+  * Release 0.4.4.
+  * Reconcile v0.4.2 fixes: safe request fallback, mtab parsing, credential redaction.
+  * Harden PAM conversation handling with strdup allocation checks and zeroing.
+
+ -- debiansid <9624961+debiansid@users.noreply.github.com>  Thu, 30 Oct 2026 14:35:00 +0800
+
+webdav-server-rs (0.4.3-1) unstable; urgency=medium
+
+  * Release 0.4.3.
+  * Modernize HTTP/TLS/async stack to hyper 1.x, dav-server 0.11, rustls 0.26.
+
+ -- debiansid <9624961+debiansid@users.noreply.github.com>  Mon, 28 Sep 2026 16:25:00 +0800
+
+webdav-server-rs (0.4.2-1) unstable; urgency=medium
+
+  * Release 0.4.2.
+  * Harden request fallback, quota lookup, and PAM logging.
+  * Test all supported workspace targets in CI.
+
+ -- debiansid <9624961+debiansid@users.noreply.github.com>  Fri, 11 Sep 2026 15:44:32 +0800
+
+webdav-server-rs (0.4.1-1) unstable; urgency=medium
+
+  * Update to 0.4.1 release.
+  * Upgrade to hyper 1.5, tokio 1.40, dav-server 0.11.
+  * Add Alpine Linux musl compatibility.
+
+ -- Ruaue <ruaue@users.noreply.github.com>  Sat, 22 Aug 2026 01:28:00 +0000
+
+webdav-server-rs (0.4) unreleased; urgency=low
 
   * update to 0.4 release.
 
